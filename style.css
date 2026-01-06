@@ -1,0 +1,162 @@
+/* Stone-Paper-Scissor — Clean, modern stylesheet
+   - Only CSS changes; HTML & JS left intact
+   - Uses CSS variables for easy theme changes
+   - Buttons: rounded, soft shadows, hover & click effects
+   - Optional hooks: .selected on .choice, #msg.win/.lose/.draw
+*/
+
+:root {
+  /* Colors */
+  --bg-low: #f6f9fc;
+  --bg-high: #e8f3ff;
+  --surface: #ffffff;
+  --muted: #7b8b97;
+
+  --accent: #6cc7a3; /* primary */
+  --accent-2: #6fb3ff; /* secondary */
+  --danger: #ff7b7b;
+  --gold: #ffd166;
+
+  --stone: #7b6b5a;
+  --paper: #9fb3c8;
+  --scissor: #f6a6a6;
+
+  --text: #0e2130;
+
+  /* Layout */
+  --radius: 14px;
+  --btn-size: clamp(84px, 18vmin, 160px);
+  --gap: clamp(0.75rem, 2.5vw, 1.5rem);
+}
+
+/* Basic reset */
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+  background: linear-gradient(180deg, var(--bg-low), var(--bg-high));
+  color: var(--text);
+  /* display: flex; */
+  align-items: center;
+  justify-content: center;
+  padding: clamp(1rem, 3vw, 2rem);
+}
+
+main { width: min(92vmin, 760px); text-align: center; }
+
+/* Header */
+h1 {
+  display: block;
+  padding: 0.9rem 1.25rem;
+  border-radius: calc(var(--radius) - 6px);
+  background: linear-gradient(90deg, rgba(255,255,255,0.6), rgba(255,255,255,0.4));
+  color: var(--text);
+  font-weight: 600;
+  margin-bottom: var(--gap);
+  text-align: center;
+}
+
+/* Choices container */
+.choices {
+  display: flex;
+  gap: var(--gap);
+  justify-content: center;
+  align-items: center;
+  margin: var(--gap) 0;
+  flex-wrap: wrap;
+}
+
+/* Choice button */
+.choice {
+  width: var(--btn-size);
+  height: var(--btn-size);
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface);
+  border: 1px solid rgba(15, 30, 40, 0.04);
+  box-shadow: 0 8px 22px rgba(10, 22, 34, 0.06);
+  cursor: pointer;
+  transition: transform 180ms cubic-bezier(.2,.9,.3,1),
+              box-shadow 180ms ease,
+              background 180ms ease, filter 180ms ease;
+  user-select: none;
+}
+
+.choice img { width: calc(var(--btn-size) - 26px); height: calc(var(--btn-size) - 26px); object-fit: cover; border-radius: 10px; }
+
+/* Hover & focus */
+.choice:hover { transform: translateY(-6px); box-shadow: 0 20px 40px rgba(10,22,34,0.10); }
+.choice:focus { outline: none; box-shadow: 0 12px 30px rgba(15, 40, 80, 0.12), 0 0 0 6px rgba(111, 90, 241, 0.06); }
+
+/* Pressed (native feedback) */
+.choice:active { transform: translateY(-2px) scale(0.99); filter: brightness(0.98); }
+
+/* Selected highlight — optional: toggle .selected in JS for persistent selection */
+.choice.selected {
+  transform: scale(1.04);
+  border: 1px solid rgba(108, 199, 163, 0.14);
+  box-shadow: 0 22px 48px rgba(102, 167, 139, 0.12);
+}
+
+/* Optional per-choice color hooks (use data-choice="stone" / "paper" / "scissor") */
+.choice[data-choice="stone"] { --choice-color: var(--stone); }
+.choice[data-choice="paper"] { --choice-color: var(--paper); }
+.choice[data-choice="scissor"] { --choice-color: var(--scissor); }
+.choice.selected[data-choice] {
+  background: linear-gradient(180deg, rgba(255,255,255,0.98), rgba(245,248,250,0.98));
+  box-shadow: 0 24px 56px color-mix(in srgb, var(--choice-color) 14%, transparent);
+  outline: 3px solid color-mix(in srgb, var(--choice-color) 14%, transparent);
+}
+
+/* Small pulse when selected to make it lively */
+@keyframes subtlePulse { 0% { transform: scale(1.02); } 50% { transform: scale(1.05); } 100% { transform: scale(1.02); } }
+.choice.selected { animation: subtlePulse 700ms ease-in-out 1; }
+
+/* Scoreboard */
+.score-board { display: flex; justify-content: center; gap: 2rem; align-items: center; margin-top: 0.5rem; }
+#user-score, #comp-score { font-size: clamp(1.5rem, 4vw, 2.6rem); font-weight: 700; color: var(--text); }
+.score-label { font-size: 0.95rem; color: var(--muted); }
+
+/* Message / result */
+.msg-container { margin-top: var(--gap); display: flex; justify-content: center; }
+#msg {
+  display: inline-block;
+  padding: 0.8rem 1.25rem;
+  border-radius: 12px;
+  background: linear-gradient(90deg, rgba(255,255,255,0.6), rgba(255,255,255,0.4));
+  color: var(--text);
+  border: 1px solid rgba(0,0,0,0.04);
+  box-shadow: 0 12px 30px rgba(10,22,34,0.06);
+  font-size: clamp(1rem, 3vw, 1.4rem);
+  transition: transform 240ms cubic-bezier(.2,.9,.3,1), box-shadow 240ms ease, opacity 240ms ease;
+}
+
+/* Result variants — optional classes: win / lose / draw */
+#msg.win { background: linear-gradient(90deg, rgba(108,199,163,0.12), rgba(108,199,163,0.04)); border-color: rgba(108,199,163,0.18); color: #0b4a33; }
+#msg.lose { background: linear-gradient(90deg, rgba(255,123,123,0.12), rgba(255,123,123,0.04)); border-color: rgba(255,123,123,0.18); color: #5b1111; }
+#msg.draw { background: linear-gradient(90deg, rgba(255,209,102,0.08), rgba(255,209,102,0.03)); border-color: rgba(255,209,102,0.14); color: #664d04; }
+
+/* Pop animation for result change (JS can add/remove class .msg-pop) */
+.msg-pop { transform: translateY(-8px); box-shadow: 0 24px 60px rgba(10,22,34,0.12); }
+
+/* Accessibility: prefers reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .choice, .choice.selected, #msg { transition: none; animation: none; }
+}
+
+/* Responsive adjustments */
+@media (max-width: 520px) {
+  .choices { gap: clamp(0.5rem, 6vw, 1rem); }
+  .choice { width: clamp(72px, 22vmin, 120px); height: clamp(72px, 22vmin, 120px); border-radius: 12px; }
+  .choice img { width: calc(100% - 18px); height: calc(100% - 18px); border-radius: 10px; }
+  #msg { font-size: 1rem; padding: 0.6rem 0.9rem; }
+}
+
+/* Developer notes (non-functional):
+   - To show a persistent selection, toggle the class .selected on the clicked .choice in JS.
+   - To style results add .win / .lose / .draw on #msg after you set its text.
+   - All modifications above are optional and don't require logic changes to the game.
+*/
